@@ -1,5 +1,5 @@
 """
-Tier 1: Intelligent Message & 1-Click Pay Link Dispatcher for RevRecover-AI.
+Tier 1: Intelligent Message & 1-Click Pay Link Dispatcher for Ai Revenue Recovery.
 Generates provider-backed payment URLs and sends recovery messages through
 WhatsApp Cloud API or Twilio SMS when live integrations are configured.
 """

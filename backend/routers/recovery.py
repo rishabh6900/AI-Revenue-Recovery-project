@@ -1,5 +1,5 @@
-﻿"""
-Recovery Pipeline Orchestration Router for RevRecover-AI.
+"""
+Recovery Pipeline Orchestration Router for Ai Revenue Recovery.
 """
 
 from fastapi import APIRouter, HTTPException, Body, Query

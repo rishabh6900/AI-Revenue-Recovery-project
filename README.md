@@ -1,4 +1,4 @@
-# ⚡ Autonomous AI Revenue Recovery Engine (`RevRecover-AI`)
+# ⚡ Autonomous AI Revenue Recovery Engine (`Ai Revenue Recovery`)
 > **Find revenue that's slipping away and win it back.**  
 > *A unified, bounded, multi-channel agentic recovery brain for failed payments, checkout drop-offs, mandate retries, and overdue receivables.*
 
@@ -35,7 +35,7 @@ In modern digital commerce and SaaS, revenue loss rarely occurs in one clean ste
 - Traditional approaches rely on either **dumb cron retries** (which hammer networks, cause fraud flags, and burn customer goodwill) or **disconnected manual outreach** (scattered across CRM, SMS gateways, and telecallers).
 
 ### The Winning Difference: A Single Unified Brain
-`RevRecover-AI` eliminates fragmented scripts and replaces them with a **single, auditable decision brain**:
+`Ai Revenue Recovery` eliminates fragmented scripts and replaces them with a **single, auditable decision brain**:
 1. **One Engine, Universal Triggers**: Payment gateway webhooks, cart telemetry, subscription mandate errors, and ERP invoice aging pipelines all normalize into a **Single Universal Event Schema**.
 2. **Hybrid Diagnosis (90/10 Rule)**: 
    - **Deterministic Rules (~75%)**: Fast (sub-2ms), zero-token-cost diagnosis for standard banking error codes (e.g., `INSUFFICIENT_FUNDS`, `AUTHENTICATION_FAILED`, `ISSUER_TIMEOUT`, `MANDATE_EXPIRED`).
@@ -368,7 +368,7 @@ The engine executes an auditable, transparent policy matrix rather than opaque c
 
 ## 9. Batch Simulation on 1,000+ Events (Benchmark & Verification)
 
-To prove enterprise readiness and agentic efficacy to judges, `RevRecover-AI` includes a built-in **1,000 Event Monte Carlo Benchmark**:
+To prove enterprise readiness and agentic efficacy to judges, `Ai Revenue Recovery` includes a built-in **1,000 Event Monte Carlo Benchmark**:
 
 ### Synthetic Dataset Distribution
 - **450 Failed Payments** (3DS timeouts, insufficient balance, issuer downtime, expired cards).
@@ -435,7 +435,7 @@ python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ## 11. 3-Minute Live Judge Demo Script
 
 1. **0:00 - 0:30 (The Hook & Thesis)**:
-   - *"Judges, ₹40,000 Cr of revenue is lost in India each year to failed payments and abandoned checkouts. Most companies write brittle if-else scripts. We built **RevRecover-AI**: a single, bounded, multi-channel decision brain."*
+   - *"Judges, ₹40,000 Cr of revenue is lost in India each year to failed payments and abandoned checkouts. Most companies write brittle if-else scripts. We built **Ai Revenue Recovery**: a single, bounded, multi-channel decision brain."*
 2. **0:30 - 1:15 (The Pipeline in Action)**:
    - Trigger a live Failed Payment (`ISSUER_TIMEOUT`) on the UI.
    - Show how the **Deterministic Rule Engine** diagnoses it in **1.8ms** and triggers **Tier 0 Silent Retry**.

@@ -1,5 +1,5 @@
 """
-Audit log, attribution, analytics metrics, and voice session models for RevRecover-AI.
+Audit log, attribution, analytics metrics, and voice session models for Ai Revenue Recovery.
 """
 
 from enum import Enum

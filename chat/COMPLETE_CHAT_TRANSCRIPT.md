@@ -67,7 +67,7 @@ Built the complete, modern, glassmorphic **Autonomous Revenue Recovery Command C
 > can you tell me how to run it use under the conda env
 
 ### Assistant
-Provided the complete step-by-step guide to run RevRecover-AI inside Conda:
+Provided the complete step-by-step guide to run Ai Revenue Recovery inside Conda:
 1. `conda create -n revrecover python=3.11 -y`
 2. `conda activate revrecover`
 3. `cd "d:\project_2023_2027\AI Revenue Recovery"`

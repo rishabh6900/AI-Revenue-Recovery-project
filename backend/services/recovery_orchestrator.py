@@ -1,5 +1,6 @@
 """
-Master Recovery Orchestrator for RevRecover-AI.
+Master Recovery Orchestrator for Ai Revenue Recovery.
+Executes the 5-Stage Autonomous Pipeline:
 Orchestrates the entire lifecycle: Ingest -> Normalize -> Diagnose -> Guardrail Check -> Decide -> Execute -> Audit.
 """
 

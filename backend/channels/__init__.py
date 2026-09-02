@@ -1,5 +1,5 @@
 """
-Execution channels package for RevRecover-AI.
+Execution channels package for Ai Revenue Recovery.
 """
 
 from .retry_channel import SmartRetryChannel, RetryExecutionResult

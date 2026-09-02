@@ -1,5 +1,5 @@
 """
-Batch Simulation Engine for RevRecover-AI.
+Batch Simulation Engine for Ai Revenue Recovery.
 Generates 1,000+ realistic synthetic multi-trigger events (Payments, Carts, Mandates, B2B Invoices)
 and benchmarks recovery yield, latency, and ROI.
 """

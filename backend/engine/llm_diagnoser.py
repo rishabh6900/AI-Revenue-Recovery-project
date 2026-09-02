@@ -1,5 +1,5 @@
 """
-LLM Fallback & Behavioral Reasoner for RevRecover-AI.
+LLM Fallback & Behavioral Reasoner for Ai Revenue Recovery.
 Diagnoses ambiguous cart abandonments, UX friction dropouts, and price sensitivity signals.
 Runs with real LLM providers (Groq/Gemini/OpenAI) if keys are configured, or high-fidelity offline behavioral analyzer.
 """

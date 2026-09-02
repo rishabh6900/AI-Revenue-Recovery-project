@@ -1,6 +1,6 @@
-# 🖥️ RevRecover-AI: Complete UI User Guide
+# 🖥️ Ai Revenue Recovery: Complete UI User Guide
 
-> **A comprehensive, step-by-step guide to operating the RevRecover-AI Command Center & Autonomous Recovery Engine through the Web UI.**
+> **A comprehensive, step-by-step guide to operating the Ai Revenue Recovery Command Center & Autonomous Recovery Engine through the Web UI.**
 
 ---
 
@@ -47,7 +47,7 @@ The top header stays pinned across all tabs and displays real-time system status
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ ⚡ RevRecover-AI v1.0.0      16:30:15 IST │ ● TRAI Window Clear │ ● Engine ONLINE │ SIM │
+│ ⚡ Ai Revenue Recovery v1.0.0 16:30:15 IST │ ● TRAI Window Clear │ ● Engine ONLINE │ SIM │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 

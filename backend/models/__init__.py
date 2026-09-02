@@ -1,5 +1,5 @@
 """
-Data models package for RevRecover-AI.
+Data models package for Ai Revenue Recovery.
 """
 
 from .event import (

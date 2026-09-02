@@ -1,5 +1,5 @@
-﻿"""
-Real-time Analytics, Audit Ledger, and Benchmark Router for RevRecover-AI.
+"""
+Real-time Analytics, Audit Ledger, and Benchmark Router for Ai Revenue Recovery.
 """
 
 from fastapi import APIRouter, HTTPException, Query

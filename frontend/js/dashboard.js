@@ -1,5 +1,5 @@
 /**
- * RevRecover-AI Dashboard & KPI Controller
+ * Ai Revenue Recovery Dashboard & KPI Controller
  */
 
 class DashboardController {

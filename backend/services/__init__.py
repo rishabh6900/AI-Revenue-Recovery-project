@@ -1,5 +1,5 @@
 """
-Services package for RevRecover-AI.
+Services package for Ai Revenue Recovery.
 """
 
 from .audit_service import AuditService

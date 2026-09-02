@@ -1,5 +1,5 @@
 """
-Universal Event schemas and raw input schemas for RevRecover-AI.
+Universal Event schemas and raw input schemas for Ai Revenue Recovery.
 """
 
 from enum import Enum

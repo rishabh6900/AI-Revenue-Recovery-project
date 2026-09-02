@@ -1,6 +1,6 @@
 # 📋 Master Policy Decision Matrix & Stopping Rules
 
-The heart of `RevRecover-AI` is its auditable, transparent policy table. Rather than embedding logic inside impenetrable if-else trees, every intervention is governed by this declarative policy catalog.
+The heart of `Ai Revenue Recovery` is its auditable, transparent policy table. Rather than embedding logic inside impenetrable if-else trees, every intervention is governed by this declarative policy catalog.
 
 ---
 

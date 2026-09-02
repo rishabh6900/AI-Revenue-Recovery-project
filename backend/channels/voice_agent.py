@@ -37,8 +37,8 @@ SAMPLE_DIALOGUES = {
     "SALARY_DELAY": [
         VoiceTurn(
             speaker="agent",
-            text="Namaste Aarav ji! Main RevRecover concierge team se Priya bol rahi hoon. Aapka Cloud Pro subscription renew hone mein payment issue aa gaya tha. Kya main aapki help kar sakti hoon?",
-            translation_en="Hello Aarav! I am Priya from the RevRecover team. There was an issue renewing your Cloud Pro subscription. How may I assist you?",
+            text="Namaste Aarav ji! Main Ai Revenue Recovery concierge team se Priya bol rahi hoon. Aapka Cloud Pro subscription renew hone mein payment issue aa gaya tha. Kya main aapki help kar sakti hoon?",
+            translation_en="Hello Aarav! I am Priya from the Ai Revenue Recovery team. There was an issue renewing your Cloud Pro subscription. How may I assist you?",
             sentiment="POSITIVE",
             timestamp_offset_sec=0.0
         ),
@@ -78,8 +78,8 @@ SAMPLE_DIALOGUES = {
     "HIGH_VALUE_CART": [
         VoiceTurn(
             speaker="agent",
-            text="Namaste Vikram ji! RevRecover premium assistance se Neha baat kar rahi hoon. Maine dekha aapka Apple MacBook order checkout mein interrupt ho gaya tha.",
-            translation_en="Hello Vikram! This is Neha from RevRecover premium assistance. I noticed your Apple MacBook checkout was interrupted.",
+            text="Namaste Vikram ji! Ai Revenue Recovery premium assistance se Neha baat kar rahi hoon. Maine dekha aapka Apple MacBook order checkout mein interrupt ho gaya tha.",
+            translation_en="Hello Vikram! This is Neha from Ai Revenue Recovery premium assistance. I noticed your Apple MacBook checkout was interrupted.",
             sentiment="POSITIVE",
             timestamp_offset_sec=0.0
         ),
@@ -111,7 +111,7 @@ SAMPLE_DIALOGUES = {
     "B2B_INVOICE": [
         VoiceTurn(
             speaker="agent",
-            text="Good afternoon Mr. Mehta. Calling from Financial Accounts at RevRecover. Touching base regarding Invoice #INV-8821 for ₹1,25,000 which was due on the 15th.",
+            text="Good afternoon Mr. Mehta. Calling from Financial Accounts at Ai Revenue Recovery. Touching base regarding Invoice #INV-8821 for ₹1,25,000 which was due on the 15th.",
             translation_en="Good afternoon Mr. Mehta. Calling from Financial Accounts regarding Invoice #INV-8821 for ₹1,25,000 due on the 15th.",
             sentiment="NEUTRAL",
             timestamp_offset_sec=0.0

@@ -1,5 +1,5 @@
 /**
- * RevRecover-AI API Client
+ * Ai Revenue Recovery API Client
  * Interfaces with FastAPI endpoints at /api/*
  */
 

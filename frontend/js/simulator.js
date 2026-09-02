@@ -1,5 +1,5 @@
 /**
- * RevRecover-AI 1,000-Event Monte Carlo Benchmark Simulator Controller
+ * Ai Revenue Recovery 1,000-Event Monte Carlo Benchmark Simulator Controller
  */
 
 class SimulatorController {

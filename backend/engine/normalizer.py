@@ -1,5 +1,5 @@
 """
-Event Normalizer Engine for RevRecover-AI.
+Event Normalizer Engine for Ai Revenue Recovery.
 Normalizes heterogeneous inputs from 4 distinct revenue-loss triggers into a UnifiedEvent schema.
 """
 

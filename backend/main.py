@@ -1,5 +1,5 @@
 """
-FastAPI Application Entrypoint for RevRecover-AI Engine.
+FastAPI Application Entrypoint for Ai Revenue Recovery Engine.
 Autonomous AI Revenue Recovery Engine with Hybrid Diagnosis, Policy Matrix,
 Multi-Channel Execution (Tier 0/1/2), and Persistent Audit Ledger.
 """
@@ -33,7 +33,7 @@ logger = logging.getLogger("revrecover.backend")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Starting RevRecover-AI Engine v%s (%s)", settings.VERSION, settings.ENVIRONMENT)
+    logger.info("Starting Ai Revenue Recovery Engine v%s (%s)", settings.VERSION, settings.ENVIRONMENT)
     AuditService.initialize()
     GuardrailEngine.initialize()
     logger.info("Audit ledger initialized: %s", AuditService.health_status()["db_path"])
@@ -52,7 +52,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="RevRecover-AI Engine API",
+    title="Ai Revenue Recovery Engine API",
     description=(
         "Autonomous AI Revenue Recovery Engine. Unified ingestion, hybrid rules + LLM diagnosis, "
         "policy guardrails, tiered execution, and persistent audit analytics."
@@ -87,7 +87,7 @@ async def add_process_time_and_auth(request: Request, call_next):
     response = await call_next(request)
     process_time_ms = round((time.perf_counter() - start_time) * 1000, 2)
     response.headers["X-Process-Time-Ms"] = str(process_time_ms)
-    response.headers["X-Engine"] = "RevRecover-AI-v1.0"
+    response.headers["X-Engine"] = "Ai-Revenue-Recovery-v1.0"
     return response
 
 
@@ -137,7 +137,7 @@ async def root(request: Request):
         return FileResponse(index_file)
 
     return {
-        "engine": "RevRecover-AI Autonomous Revenue Recovery Engine",
+        "engine": "Ai Revenue Recovery Autonomous Revenue Recovery Engine",
         "status": "ONLINE",
         "version": settings.VERSION,
         "environment": settings.ENVIRONMENT,

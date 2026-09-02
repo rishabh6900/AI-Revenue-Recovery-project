@@ -1,5 +1,5 @@
 """
-Central Audit Ledger & Closed-Loop Attribution Service for RevRecover-AI.
+Central Audit Ledger & Closed-Loop Attribution Service for Ai Revenue Recovery.
 Maintains a persistent, cryptographically chained audit log and computes live ROI metrics.
 """
 

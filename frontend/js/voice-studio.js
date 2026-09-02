@@ -1,5 +1,5 @@
 /**
- * RevRecover-AI Hinglish Voice AI Agent Studio & PTP Tracker Controller
+ * Ai Revenue Recovery Hinglish Voice AI Agent Studio & PTP Tracker Controller
  */
 
 class VoiceStudioController {
@@ -75,7 +75,7 @@ class VoiceStudioController {
       return `
         <div class="dialogue-turn ${isAgent ? 'agent' : 'customer'}" id="dialogue-turn-${idx}">
           <div class="dialogue-speaker">
-            <span>${isAgent ? '🤖 RevRecover AI Agent' : '👤 Customer'}</span>
+            <span>${isAgent ? '🤖 Ai Revenue Recovery Agent' : '👤 Customer'}</span>
             <span class="badge ${sentimentBadge}" style="font-size:0.6rem; padding:0.05rem 0.35rem;">${t.sentiment}</span>
             ${t.intent ? `<span class="badge badge-indigo" style="font-size:0.6rem; padding:0.05rem 0.35rem;">${t.intent}</span>` : ''}
           </div>

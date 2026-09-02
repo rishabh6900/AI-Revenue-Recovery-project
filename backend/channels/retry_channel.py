@@ -1,5 +1,5 @@
 """
-Tier 0: Silent Smart Retry Channel for RevRecover-AI.
+Tier 0: Silent Smart Retry Channel for Ai Revenue Recovery.
 Executes automated backend re-fires at optimal settlement windows and salary cycles with ₹0.00 outreach cost.
 """
 

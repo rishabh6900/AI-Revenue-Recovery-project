@@ -1,5 +1,5 @@
 """
-Master Policy Decision Engine for RevRecover-AI.
+Master Policy Decision Engine for Ai Revenue Recovery.
 Evaluates normalized events against the Master Policy Matrix to select channels, action strategies, and timing.
 """
 

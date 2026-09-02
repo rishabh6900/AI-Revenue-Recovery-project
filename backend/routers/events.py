@@ -1,5 +1,5 @@
 """
-Event Ingestion & Sample Events Router for RevRecover-AI.
+Event Ingestion & Sample Events Router for Ai Revenue Recovery.
 """
 
 from fastapi import APIRouter, HTTPException, Body

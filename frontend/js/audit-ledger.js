@@ -1,5 +1,5 @@
 /**
- * RevRecover-AI Cryptographic Audit Ledger Controller
+ * Ai Revenue Recovery Cryptographic Audit Ledger Controller
  */
 
 class AuditLedgerController {

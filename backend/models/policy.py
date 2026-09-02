@@ -1,5 +1,5 @@
 """
-Policy and Guardrail models for RevRecover-AI.
+Policy and Guardrail models for Ai Revenue Recovery.
 """
 
 from enum import Enum

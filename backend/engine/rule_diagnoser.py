@@ -1,5 +1,5 @@
 """
-Deterministic Rule Engine for RevRecover-AI.
+Deterministic Rule Engine for Ai Revenue Recovery.
 Processes known banking gateway codes, network errors, and mandate failure states in sub-2ms.
 """
 

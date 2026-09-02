@@ -1,6 +1,6 @@
-# 💬 RevRecover-AI Conversation History & Chat Logs
+# 💬 Ai Revenue Recovery Conversation History & Chat Logs
 
-This directory contains the complete archive of all chat interactions, engineering discussions, audits, implementation details, and run guides for the **RevRecover-AI** project.
+This directory contains the complete archive of all chat interactions, engineering discussions, audits, implementation details, and run guides for the **Ai Revenue Recovery** project.
 
 ---
 
@@ -15,4 +15,4 @@ This directory contains the complete archive of all chat interactions, engineeri
 
 ---
 
-*Generated for AI Revenue Recovery Project (`RevRecover-AI`)*
+*Generated for AI Revenue Recovery Project (`Ai Revenue Recovery`)*

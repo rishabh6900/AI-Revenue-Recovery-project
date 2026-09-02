@@ -1,5 +1,5 @@
 /**
- * RevRecover-AI Main Application Coordinator
+ * Ai Revenue Recovery Main Application Coordinator
  */
 
 class App {

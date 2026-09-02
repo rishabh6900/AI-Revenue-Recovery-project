@@ -1,5 +1,5 @@
 """
-Engine package for RevRecover-AI.
+Engine package for Ai Revenue Recovery.
 """
 
 from .normalizer import EventNormalizer

@@ -1,5 +1,5 @@
 """
-System configuration settings and environment constants for RevRecover-AI Engine.
+System configuration settings and environment constants for Ai Revenue Recovery Engine.
 """
 
 from pathlib import Path
@@ -26,7 +26,7 @@ def _env_list(name: str, default: List[str]) -> List[str]:
 
 
 class SystemSettings(BaseModel):
-    PROJECT_NAME: str = "RevRecover-AI Engine"
+    PROJECT_NAME: str = "Ai Revenue Recovery Engine"
     API_V1_PREFIX: str = "/api"
     VERSION: str = "1.0.0"
     ENVIRONMENT: str = os.getenv("REVRECOVER_ENV", "production")

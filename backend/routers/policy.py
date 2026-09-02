@@ -1,5 +1,5 @@
 """
-Master Policy Matrix & Guardrail Management Router for RevRecover-AI.
+Master Policy Matrix & Guardrail Management Router for Ai Revenue Recovery.
 """
 
 from fastapi import APIRouter, HTTPException, Body, Path

@@ -1,5 +1,5 @@
 """
-Diagnosis data models and root cause taxonomy for RevRecover-AI.
+Diagnosis data models and root cause taxonomy for Ai Revenue Recovery.
 """
 
 from enum import Enum

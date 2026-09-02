@@ -1,5 +1,5 @@
 """
-Routers package for RevRecover-AI API.
+Routers package for Ai Revenue Recovery API.
 """
 
 from .events import router as events_router

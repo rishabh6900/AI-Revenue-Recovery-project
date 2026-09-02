@@ -1,5 +1,5 @@
 """
-Comprehensive backend self-verification script for RevRecover-AI.
+Comprehensive backend self-verification script for Ai Revenue Recovery.
 Tests data models, normalization, rule diagnosis, LLM diagnosis, policy evaluation,
 guardrails, execution channels, audit ledger, batch simulation, and FastAPI routers.
 """
@@ -10,7 +10,7 @@ from datetime import datetime, timezone, timedelta
 
 def test_backend_suite():
     print("==================================================")
-    print("🧪 Running RevRecover-AI Backend Verification Suite")
+    print("🧪 Running Ai Revenue Recovery Backend Verification Suite")
     print("==================================================")
 
     # 1. Test Config & Models Import

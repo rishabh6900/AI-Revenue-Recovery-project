@@ -7,7 +7,7 @@
 
 ## 🤖 Assistant Response & Execution Instructions
 
-Here is the complete step-by-step guide to run **RevRecover-AI** inside a **Conda environment** on Windows:
+Here is the complete step-by-step guide to run **Ai Revenue Recovery** inside a **Conda environment** on Windows:
 
 ---
 

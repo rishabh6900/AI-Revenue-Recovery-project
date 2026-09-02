@@ -1,5 +1,5 @@
-﻿"""
-Regulatory, Compliance, and Economic Guardrail Engine for RevRecover-AI.
+"""
+Regulatory, Compliance, and Economic Guardrail Engine for Ai Revenue Recovery.
 Enforces TRAI DND hours (India), customer fatigue limits, persistent opt-outs,
 and cost-benefit guardrails.
 """

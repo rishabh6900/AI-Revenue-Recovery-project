@@ -1,5 +1,5 @@
 """
-External provider integrations for RevRecover-AI.
+External provider integrations for Ai Revenue Recovery.
 """
 
 from .providers import (

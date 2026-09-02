@@ -2,7 +2,7 @@
 
 ## 1. High-Level Design Principles
 
-`RevRecover-AI` is built on 5 fundamental architectural tenets:
+`Ai Revenue Recovery` is built on 5 fundamental architectural tenets:
 1. **Unified State Normalization**: Ingest multiple event formats (webhooks, browser telemetry, mandate schedules, ERP exports) into an invariant `UnifiedEvent` object.
 2. **Hybrid Dual-Speed Diagnosis**: High-frequency, deterministic banking errors are resolved in $< 2\text{ ms}$ at zero inference cost. Ambiguous behavioral churn is delegated to an LLM context interpreter.
 3. **Transparent Policy-Driven Routing**: Decisions are made through declarative, auditable policy rules with explicit pre-conditions, cooldown constraints, and stopping criteria.

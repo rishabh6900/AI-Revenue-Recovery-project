@@ -1,5 +1,5 @@
 /**
- * RevRecover-AI Interactive 5-Stage Pipeline Studio Controller
+ * Ai Revenue Recovery Interactive 5-Stage Pipeline Studio Controller
  */
 
 class PipelineController {

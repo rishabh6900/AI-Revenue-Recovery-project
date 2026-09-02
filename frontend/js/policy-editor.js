@@ -1,5 +1,5 @@
 /**
- * RevRecover-AI Policy Matrix & Guardrail Editor Controller
+ * Ai Revenue Recovery Policy Matrix & Guardrail Editor Controller
  */
 
 class PolicyEditorController {
