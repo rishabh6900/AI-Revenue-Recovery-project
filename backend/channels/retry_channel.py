@@ -8,6 +8,7 @@ from datetime import datetime, timezone, timedelta
 from pydantic import BaseModel, Field
 import random
 
+from ..integrations.providers import RetryProvider
 from ..models.event import UnifiedEvent
 from ..models.diagnosis import RootCauseCategory
 from ..models.policy import PolicyDecision
@@ -22,6 +23,11 @@ class RetryExecutionResult(BaseModel):
     retry_outcome: str  # "RECOVERED", "RETRY_SCHEDULED", "FAILED_ESCALATE"
     recovered_amount: float = 0.0
     execution_message: str
+    retry_provider: str = "simulation"
+    retry_provider_job_id: Optional[str] = None
+    provider_status: str = "RETRY_SIMULATED"
+    provider_error: Optional[str] = None
+    dispatched_live: bool = False
 
 class SmartRetryChannel:
     """
@@ -74,27 +80,33 @@ class SmartRetryChannel:
         simulate_immediate_capture: bool = True
     ) -> RetryExecutionResult:
         root_cause = RootCauseCategory(event.diagnostic_context.gateway_error_code) if event.diagnostic_context.gateway_error_code in RootCauseCategory._value2member_map_ else RootCauseCategory.BANK_SERVER_OUTAGE
-        
+
         scheduled_time, reason = cls.calculate_optimal_retry_time(root_cause)
+        provider_result = RetryProvider.submit_retry(event, decision, scheduled_time.isoformat())
 
         # In real-world or simulation, bank outages resolve with high probability (~78%) on retry
         # Low balance resolves with ~62% on salary cycle
         prob = 0.78 if "OUTAGE" in root_cause.value or "DOWN" in root_cause.value else 0.64
-        
-        recovered = False
-        if simulate_immediate_capture:
-            # Probabilistic simulation of capture
-            recovered = random.random() < prob
 
         amount = event.financial.amount
-        outcome = "RECOVERED" if recovered else "FAILED_ESCALATE"
-        recovered_amount = amount if recovered else 0.0
+        if not provider_result.ok:
+            recovered = False
+            outcome = "PROVIDER_FAILED"
+            recovered_amount = 0.0
+        elif provider_result.live:
+            recovered = False
+            outcome = "RETRY_SUBMITTED"
+            recovered_amount = 0.0
+        else:
+            recovered = random.random() < prob if simulate_immediate_capture else False
+            outcome = "RECOVERED" if recovered else "FAILED_ESCALATE"
+            recovered_amount = amount if recovered else 0.0
 
         bank_psp = random.choice(["HDFC Bank Gateway Direct", "ICICI UPI Node", "Axis Bank PSP Switch", "SBI e-Pay Switch"])
 
         msg = (
-            f"Tier 0 Silent Retry executed via {bank_psp}. {reason} "
-            f"Outcome: {'Payment captured successfully without customer contact' if recovered else 'Retry unfulfilled; escalating to Tier 1 message'}"
+            f"Tier 0 Silent Retry {'submitted' if provider_result.live else 'simulated'} via {bank_psp}. {reason} "
+            f"Provider status: {provider_result.status}."
         )
 
         return RetryExecutionResult(
@@ -104,5 +116,10 @@ class SmartRetryChannel:
             simulated_success_probability=prob,
             retry_outcome=outcome,
             recovered_amount=recovered_amount,
-            execution_message=msg
+            execution_message=msg,
+            retry_provider=provider_result.provider,
+            retry_provider_job_id=provider_result.external_id,
+            provider_status=provider_result.status,
+            provider_error=provider_result.error,
+            dispatched_live=provider_result.live,
         )

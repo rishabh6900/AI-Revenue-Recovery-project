@@ -14,7 +14,7 @@ def test_backend_suite():
     print("==================================================")
 
     # 1. Test Config & Models Import
-    print("\n[1/7] Testing Models & Config...")
+    print("\n[1/8] Testing Models & Config...")
     from backend.config import settings
     from backend.models.event import (
         UnifiedEvent, EventSource, CustomerProfile, CustomerTier,
@@ -27,7 +27,7 @@ def test_backend_suite():
     print("   ✅ Models & Config imported successfully.")
 
     # 2. Test Normalization Engine
-    print("\n[2/7] Testing Normalizer on 4 Trigger Sources...")
+    print("\n[2/8] Testing Normalizer on 4 Trigger Sources...")
     from backend.engine.normalizer import EventNormalizer
     
     # 2.1 Payment Gateway
@@ -89,7 +89,7 @@ def test_backend_suite():
     print(f"   ✅ B2B Invoice normalized: {inv_evt.event_id} (₹{inv_evt.financial.amount})")
 
     # 3. Test Diagnosis Engines (Deterministic Rules & LLM Reasoner)
-    print("\n[3/7] Testing Hybrid Diagnosis (Rules + LLM)...")
+    print("\n[3/8] Testing Hybrid Diagnosis (Rules + LLM)...")
     from backend.engine.rule_diagnoser import RuleDiagnoser
     from backend.engine.llm_diagnoser import LLMDiagnoser
 
@@ -109,7 +109,7 @@ def test_backend_suite():
     print(f"   ✅ LLM/Behavioral Diagnoser: {llm_diag.root_cause.value} (Recommended Discount: {llm_diag.behavioral_analysis.recommended_incentive_pct}%)")
 
     # 4. Test Policy Matrix & Guardrails
-    print("\n[4/7] Testing Master Policy Matrix & Guardrails...")
+    print("\n[4/8] Testing Master Policy Matrix & Guardrails...")
     from backend.engine.policy_engine import PolicyEngine
     from backend.engine.guardrails import GuardrailEngine
 
@@ -130,7 +130,7 @@ def test_backend_suite():
     print(f"   ✅ TRAI DND Guardrail check: Active={dnd_active}, Next Release Window={next_win}")
 
     # 5. Test Multi-Channel Execution Layer
-    print("\n[5/7] Testing Execution Channels (Tier 0, 1, 2)...")
+    print("\n[5/8] Testing Execution Channels (Tier 0, 1, 2)...")
     from backend.channels.retry_channel import SmartRetryChannel
     from backend.channels.message_channel import MessageChannel
     from backend.channels.voice_agent import VoiceAgentChannel
@@ -148,7 +148,7 @@ def test_backend_suite():
     print(f"   ✅ Tier 2 Voice Call: Turns={len(t2_res.session.dialogue_turns)}, PTP Date={t2_res.ptp_date}, Cost=₹{t2_res.cost_inr}")
 
     # 6. Test Orchestrator & Audit Ledger
-    print("\n[6/7] Testing Master Recovery Orchestrator & Audit Ledger...")
+    print("\n[6/8] Testing Master Recovery Orchestrator & Audit Ledger...")
     from backend.services.recovery_orchestrator import RecoveryOrchestrator
     from backend.services.audit_service import AuditService
 
@@ -158,7 +158,7 @@ def test_backend_suite():
     print(f"   ✅ Audit Hash generated: {orch_res.audit_entry.audit_hash[:24]}...")
 
     # 7. Test 1,000 Event Batch Simulation
-    print("\n[7/7] Testing 1,000 Event Monte Carlo Benchmark Simulator...")
+    print("\n[7/8] Testing 1,000 Event Monte Carlo Benchmark Simulator...")
     from backend.services.batch_simulator import BatchSimulator
 
     sim_res = BatchSimulator.run_benchmark(total_events=1000, reset_ledger_first=True)
@@ -171,8 +171,54 @@ def test_backend_suite():
     print(f"   ├─ Tier 1 Recovered: ₹{summary.tier_1_recovered:,.2f}")
     print(f"   └─ Tier 2 Recovered: ₹{summary.tier_2_recovered:,.2f}")
 
+    # 8. Test Payment Provider Webhooks & Attribution Ledger
+    print("\n[8/8] Testing Payment Provider Webhooks & Attribution Ledger...")
+    from backend.routers.webhooks import _verify_hmac_signature, _verify_stripe_signature
+    import hmac
+    import hashlib
+
+    # Verify Razorpay signature math
+    test_secret = "rzp_wh_secret_test123"
+    test_payload = b'{"event":"payment_link.paid","payload":{"payment_link":{"entity":{"reference_id":"evt_test_rzp","amount_paid":49900}}}}'
+    valid_rzp_sig = hmac.new(test_secret.encode("utf-8"), test_payload, hashlib.sha256).hexdigest()
+    assert _verify_hmac_signature(test_payload, valid_rzp_sig, test_secret) is True
+    assert _verify_hmac_signature(test_payload, "invalid_sig", test_secret) is False
+    print("   ✅ Razorpay HMAC signature validation verified.")
+
+    # Verify Stripe signature math
+    stripe_secret = "whsec_test_stripe_secret"
+    stripe_payload = b'{"type":"checkout.session.completed","data":{"object":{"metadata":{"event_id":"evt_test_stripe"},"amount_total":79900}}}'
+    t = "1672531199"
+    stripe_sig = hmac.new(stripe_secret.encode("utf-8"), f"{t}.".encode("utf-8") + stripe_payload, hashlib.sha256).hexdigest()
+    header = f"t={t}, v1={stripe_sig}"
+    assert _verify_stripe_signature(stripe_payload, header, stripe_secret) is True
+    assert _verify_stripe_signature(stripe_payload, f"t={t}, v1=invalid", stripe_secret) is False
+    print("   ✅ Stripe signature header validation verified.")
+
+    # Verify AuditService recording for webhooks
+    rzp_entry = AuditService.record_provider_recovery(
+        event_id="evt_test_rzp",
+        amount_recovered=499.0,
+        provider="razorpay",
+        provider_payment_id="pay_rzp_8829",
+    )
+    assert rzp_entry.status == "RECOVERED"
+    assert rzp_entry.amount_recovered == 499.0
+    assert rzp_entry.event_source == "PAYMENT_PROVIDER_WEBHOOK"
+    print(f"   ✅ Razorpay Webhook Recovery Recorded: {rzp_entry.entry_id} (₹{rzp_entry.amount_recovered})")
+
+    stripe_entry = AuditService.record_provider_recovery(
+        event_id="evt_test_stripe",
+        amount_recovered=799.0,
+        provider="stripe",
+        provider_payment_id="pi_stripe_9931",
+    )
+    assert stripe_entry.status == "RECOVERED"
+    assert stripe_entry.amount_recovered == 799.0
+    print(f"   ✅ Stripe Webhook Recovery Recorded: {stripe_entry.entry_id} (₹{stripe_entry.amount_recovered})")
+
     print("\n==================================================")
-    print("🎉 ALL 7 BACKEND VERIFICATION CHECKS PASSED PERFECTLY!")
+    print("🎉 ALL 8 BACKEND VERIFICATION CHECKS PASSED PERFECTLY!")
     print("==================================================")
 
 if __name__ == "__main__":

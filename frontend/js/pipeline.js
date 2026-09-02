@@ -226,30 +226,64 @@ class PipelineController {
     const el = document.getElementById('stage-output-4');
     if (!el) return;
 
+    const statusBadgeClass = (status) => {
+      const normalized = String(status || '').toUpperCase();
+      if (normalized.includes('FAILED') || normalized.includes('REFUSAL')) return 'badge-rose';
+      if (normalized.includes('SUBMITTED') || normalized.includes('DISPATCHED') || normalized.includes('INITIATED') || normalized.includes('QUEUED')) return 'badge-amber';
+      return 'badge-emerald';
+    };
+
+    const providerMeta = (label, provider, status, externalId, error, live) => `
+      <div class="provider-meta">
+        <div class="stage-row"><span class="stage-row-label">${label}</span><span class="badge ${live ? 'badge-emerald' : 'badge-subtle'}">${live ? 'LIVE' : 'SIM'}</span></div>
+        <div class="stage-row"><span class="stage-row-label">Provider</span><span class="stage-row-val mono">${escapeHtml(provider || 'simulation')}</span></div>
+        <div class="stage-row"><span class="stage-row-label">Provider Status</span><span class="badge ${statusBadgeClass(status)}">${escapeHtml(status || 'SIMULATED')}</span></div>
+        ${externalId ? `<div class="stage-row"><span class="stage-row-label">Provider ID</span><span class="stage-row-val mono" style="font-size:0.68rem;">${escapeHtml(externalId)}</span></div>` : ''}
+        ${error ? `<div style="margin-top:0.35rem; color:var(--accent-warning-light); font-size:0.72rem;">${escapeHtml(error)}</div>` : ''}
+      </div>
+    `;
+
     let content = '';
+    if (execResult && execResult.status === 'QUEUED_DND') {
+      el.innerHTML = `
+        <div class="stage-row"><span class="stage-row-label">Execution State</span><span class="badge badge-amber">QUEUED DND</span></div>
+        <div class="stage-row"><span class="stage-row-label">Channel</span><span class="stage-row-val">${escapeHtml(execResult.channel || decision.channel_tier)}</span></div>
+        <div class="stage-row"><span class="stage-row-label">Release Time</span><span class="stage-row-val mono" style="color:var(--accent-warning-light);">${escapeHtml(execResult.scheduled_at || decision.scheduled_at)}</span></div>
+        <div class="provider-meta">${escapeHtml(execResult.reason || 'Customer-facing outreach held for compliance.')}</div>
+      `;
+      return;
+    }
+
     if (decision.channel_tier === 'TIER_0_SILENT_RETRY') {
       content = `
-        <div class="stage-row"><span class="stage-row-label">Method</span><span class="stage-row-val">Silent Bank Re-fire</span></div>
-        <div class="stage-row"><span class="stage-row-label">Bank Switch</span><span class="stage-row-val">${execResult ? execResult.target_bank_switch : 'HDFC Direct'}</span></div>
-        <div class="stage-row"><span class="stage-row-label">Outreach Cost</span><span class="stage-row-val mono" style="color:var(--accent-success-light);">₹0.00 (Free)</span></div>
-        <div class="stage-row"><span class="stage-row-label">Status</span><span class="badge badge-emerald">${auditEntry.status}</span></div>
+        <div class="stage-row"><span class="stage-row-label">Method</span><span class="stage-row-val">Silent Bank Retry</span></div>
+        <div class="stage-row"><span class="stage-row-label">Bank Switch</span><span class="stage-row-val">${escapeHtml(execResult ? execResult.target_bank_switch : 'Scheduled PSP')}</span></div>
+        <div class="stage-row"><span class="stage-row-label">Retry Outcome</span><span class="badge ${statusBadgeClass(execResult && execResult.retry_outcome)}">${escapeHtml((execResult && execResult.retry_outcome) || auditEntry.status)}</span></div>
+        <div class="stage-row"><span class="stage-row-label">Outreach Cost</span><span class="stage-row-val mono" style="color:var(--accent-success-light);">INR 0.00</span></div>
+        ${execResult ? providerMeta('Retry Handoff', execResult.retry_provider, execResult.provider_status, execResult.retry_provider_job_id, execResult.provider_error, execResult.dispatched_live) : ''}
       `;
     } else if (decision.channel_tier === 'TIER_1_MESSAGE_LINK') {
+      const payUrl = execResult && execResult.dynamic_pay_url ? execResult.dynamic_pay_url : '';
       content = `
-        <div class="stage-row"><span class="stage-row-label">Channel</span><span class="stage-row-val">${execResult ? execResult.sub_channel : 'WhatsApp'}</span></div>
-        <div class="stage-row"><span class="stage-row-label">Pay URL</span><span class="stage-row-val mono" style="font-size:0.7rem; color:var(--accent-primary-light);">pay.rev-recover.ai/...</span></div>
+        <div class="stage-row"><span class="stage-row-label">Channel</span><span class="stage-row-val">${escapeHtml(execResult ? execResult.sub_channel : 'Message')}</span></div>
+        <div class="stage-row"><span class="stage-row-label">Conversion State</span><span class="badge ${statusBadgeClass(execResult && execResult.conversion_outcome)}">${escapeHtml((execResult && execResult.conversion_outcome) || auditEntry.status)}</span></div>
         <div class="stage-row"><span class="stage-row-label">Discount Applied</span><span class="badge badge-amber">${decision.discount_pct || 0}% OFF</span></div>
-        <div class="stage-row"><span class="stage-row-label">Status</span><span class="badge badge-emerald">${auditEntry.status}</span></div>
+        ${payUrl ? `<div class="stage-row"><span class="stage-row-label">Pay URL</span><a class="stage-row-val mono provider-link" style="font-size:0.68rem;" href="${escapeHtml(payUrl)}" target="_blank" rel="noopener">${escapeHtml(payUrl.replace(/^https?:\/\//, '').slice(0, 42))}</a></div>` : ''}
+        ${execResult ? providerMeta('Payment Link', execResult.payment_provider, execResult.payment_provider_status, execResult.payment_provider_link_id, execResult.provider_error, execResult.dispatched_live) : ''}
+        ${execResult ? providerMeta('Message Dispatch', execResult.message_provider, execResult.message_provider_status, execResult.message_provider_message_id, null, execResult.dispatched_live) : ''}
       `;
     } else if (decision.channel_tier === 'TIER_2_VOICE_CALL') {
       content = `
-        <div class="stage-row"><span class="stage-row-label">Voice Agent</span><span class="stage-row-val">Hinglish Conversational AI</span></div>
-        <div class="stage-row"><span class="stage-row-label">Duration</span><span class="stage-row-val mono">72 seconds</span></div>
-        <div class="stage-row"><span class="stage-row-label">PTP Date Locked</span><span class="stage-row-val mono" style="color:var(--accent-warning-light);">${auditEntry.ptp_date || 'Friday 10:00 AM'}</span></div>
-        <div class="stage-row"><span class="stage-row-label">Status</span><span class="badge badge-emerald">${auditEntry.status}</span></div>
+        <div class="stage-row"><span class="stage-row-label">Voice Agent</span><span class="stage-row-val">Hinglish Recovery Call</span></div>
+        <div class="stage-row"><span class="stage-row-label">Call State</span><span class="badge ${statusBadgeClass(execResult && execResult.conversion_outcome)}">${escapeHtml((execResult && execResult.conversion_outcome) || auditEntry.status)}</span></div>
+        <div class="stage-row"><span class="stage-row-label">PTP Date</span><span class="stage-row-val mono" style="color:var(--accent-warning-light);">${escapeHtml(auditEntry.ptp_date || 'Awaiting callback')}</span></div>
+        ${execResult ? providerMeta('Voice Dispatch', execResult.voice_provider, execResult.provider_status, execResult.voice_provider_call_id, execResult.provider_error, execResult.dispatched_live) : ''}
       `;
     } else {
-      content = `<div style="color:var(--text-muted);">Action suppressed per policy guardrails.</div>`;
+      content = `
+        <div style="color:var(--text-muted);">Action suppressed per policy guardrails.</div>
+        <div class="provider-meta">${escapeHtml(decision.guardrails && decision.guardrails.halt_reason ? decision.guardrails.halt_reason : 'No provider dispatch attempted.')}</div>
+      `;
     }
 
     el.innerHTML = content;

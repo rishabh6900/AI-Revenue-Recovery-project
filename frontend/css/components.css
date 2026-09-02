@@ -942,3 +942,64 @@
 .toast.toast-warning { border-left: 4px solid var(--accent-warning); }
 .toast.toast-danger { border-left: 4px solid var(--accent-danger); }
 .toast.toast-info { border-left: 4px solid var(--accent-primary); }
+
+/* Live Provider Integration Status */
+.integration-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.integration-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.integration-status-card {
+  min-height: 64px;
+  padding: 0.75rem 0.85rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.integration-status-card span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.integration-status-card strong {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.provider-meta {
+  margin-top: 0.4rem;
+  padding: 0.55rem;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.provider-link {
+  color: var(--accent-primary-light);
+  text-decoration: none;
+}
+
+.provider-link:hover {
+  text-decoration: underline;
+}

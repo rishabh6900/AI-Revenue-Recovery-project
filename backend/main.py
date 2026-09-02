@@ -19,6 +19,7 @@ from .routers.recovery import router as recovery_router
 from .routers.voice import router as voice_router
 from .routers.policy import router as policy_router
 from .routers.metrics import router as metrics_router
+from .routers.webhooks import router as webhooks_router
 from .services.audit_service import AuditService
 from .services.batch_simulator import BatchSimulator
 
@@ -95,6 +96,8 @@ def _requires_api_key(request: Request) -> bool:
         return False
     if not request.url.path.startswith(settings.API_V1_PREFIX):
         return False
+    if request.url.path.startswith(f"{settings.API_V1_PREFIX}/webhooks"):
+        return False
     if request.method.upper() in {"GET", "HEAD", "OPTIONS"}:
         return False
     return True
@@ -105,6 +108,7 @@ app.include_router(recovery_router, prefix=settings.API_V1_PREFIX)
 app.include_router(voice_router, prefix=settings.API_V1_PREFIX)
 app.include_router(policy_router, prefix=settings.API_V1_PREFIX)
 app.include_router(metrics_router, prefix=settings.API_V1_PREFIX)
+app.include_router(webhooks_router, prefix=settings.API_V1_PREFIX)
 
 
 from pathlib import Path
@@ -146,6 +150,8 @@ async def root(request: Request):
             "samples": "/api/events/samples",
             "voice_scenarios": "/api/voice/scenarios",
             "batch_simulator": "/api/simulator/batch",
+            "webhooks_razorpay": "/api/webhooks/razorpay",
+            "webhooks_stripe": "/api/webhooks/stripe",
         },
     }
 
@@ -160,6 +166,29 @@ async def health_check():
         "environment": settings.ENVIRONMENT,
         "storage": AuditService.health_status(),
         "guardrails": GuardrailEngine.health_status(),
+        "integrations": {
+            "mode": settings.INTEGRATION_MODE,
+            "payment_link_provider": settings.PAYMENT_LINK_PROVIDER,
+            "payment_link_configured": bool(
+                (settings.PAYMENT_LINK_PROVIDER == "razorpay" and settings.RAZORPAY_KEY_ID and settings.RAZORPAY_KEY_SECRET)
+                or (settings.PAYMENT_LINK_PROVIDER == "stripe" and settings.STRIPE_SECRET_KEY)
+            ),
+            "message_provider": settings.MESSAGE_PROVIDER,
+            "message_configured": bool(
+                (settings.MESSAGE_PROVIDER == "whatsapp" and settings.WHATSAPP_ACCESS_TOKEN and settings.WHATSAPP_PHONE_NUMBER_ID)
+                or (settings.MESSAGE_PROVIDER == "twilio" and settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN)
+            ),
+            "voice_provider": settings.VOICE_PROVIDER,
+            "voice_configured": bool(
+                settings.VOICE_PROVIDER == "twilio"
+                and settings.TWILIO_ACCOUNT_SID
+                and settings.TWILIO_AUTH_TOKEN
+                and (settings.TWILIO_VOICE_FROM_NUMBER or settings.TWILIO_FROM_NUMBER)
+            ),
+            "retry_webhook_configured": bool(settings.RETRY_WEBHOOK_URL),
+            "razorpay_webhook_configured": bool(settings.RAZORPAY_WEBHOOK_SECRET),
+            "stripe_webhook_configured": bool(settings.STRIPE_WEBHOOK_SECRET),
+        },
         "demo_seed_on_startup": settings.DEMO_SEED_ON_STARTUP,
         "api_key_required_for_writes": bool(settings.API_KEY),
     }

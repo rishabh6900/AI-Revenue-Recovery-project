@@ -1,4 +1,4 @@
-﻿"""
+"""
 Central Audit Ledger & Closed-Loop Attribution Service for RevRecover-AI.
 Maintains a persistent, cryptographically chained audit log and computes live ROI metrics.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import List, Optional, Dict, Any, Tuple
 
 from ..config import settings
-from ..models.audit import AuditLogEntry, MetricSummary
+from ..models.audit import AuditLogEntry, MetricSummary, AttributionTier
 
 
 class AuditService:
@@ -146,6 +146,45 @@ class AuditService:
                 )
             cls._last_hash = entry.audit_hash
             return entry
+
+
+    @classmethod
+    def record_provider_recovery(
+        cls,
+        event_id: str,
+        amount_recovered: float,
+        provider: str,
+        provider_payment_id: str = "",
+    ) -> AuditLogEntry:
+        """Appends a recovery callback entry for a provider-confirmed payment."""
+        cls._ensure_initialized()
+        with cls._connect() as conn:
+            row = conn.execute(
+                "SELECT payload_json FROM audit_entries WHERE event_id = ? ORDER BY id DESC LIMIT 1",
+                (event_id,),
+            ).fetchone()
+
+        previous = cls._row_to_entry(row) if row else None
+        entry = AuditLogEntry(
+            event_id=event_id,
+            event_source="PAYMENT_PROVIDER_WEBHOOK",
+            customer_id=previous.customer_id if previous else "unknown",
+            customer_name=previous.customer_name if previous else "Unknown Customer",
+            amount_at_risk=previous.amount_at_risk if previous else amount_recovered,
+            amount_recovered=amount_recovered,
+            root_cause=previous.root_cause if previous else "PROVIDER_CONFIRMED_PAYMENT",
+            matched_policy_id=previous.matched_policy_id if previous else "PROVIDER_CALLBACK",
+            channel_used=previous.channel_used if previous else f"TIER_1_PAYMENT_LINK_{provider.upper()}",
+            cost_inr=0.0,
+            status="RECOVERED",
+            attribution_tier=AttributionTier.DIRECT_LINK,
+            execution_log=[
+                f"Provider callback received from {provider}.",
+                f"Provider payment id: {provider_payment_id or 'N/A'}.",
+                f"Recovered amount confirmed: INR {amount_recovered:,.2f}.",
+            ],
+        )
+        return cls.record_entry(entry)
 
     @classmethod
     def get_entries(

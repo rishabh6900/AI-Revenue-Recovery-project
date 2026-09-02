@@ -1,4 +1,4 @@
-﻿"""
+"""
 Master Recovery Orchestrator for RevRecover-AI.
 Orchestrates the entire lifecycle: Ingest -> Normalize -> Diagnose -> Guardrail Check -> Decide -> Execute -> Audit.
 """
@@ -52,7 +52,7 @@ class RecoveryOrchestrator:
         else:
             event = EventNormalizer.auto_normalize(raw_or_normalized_event.model_dump())
 
-        execution_logs.append(f"[INGEST] Event {event.event_id} normalized from source {event.source.value}. Amount: â‚¹{event.financial.amount:,.2f}")
+        execution_logs.append(f"[INGEST] Event {event.event_id} normalized from source {event.source.value}. Amount: ₹{event.financial.amount:,.2f}")
 
         # Stage 2: Hybrid Diagnosis
         diagnosis = RuleDiagnoser.diagnose(event)
@@ -85,6 +85,20 @@ class RecoveryOrchestrator:
             attribution_tier = AttributionTier.SUPPRESSED
             execution_logs.append("[EXECUTE] Outreach suppressed per active guardrail/opt-out rule.")
             exec_dict = {"status": "SUPPRESSED", "reason": decision.guardrails.halt_reason}
+
+        elif decision.guardrails.dnd_active and decision.channel_tier in {ChannelTier.TIER_1_MESSAGE_LINK, ChannelTier.TIER_2_VOICE_CALL}:
+            status = "QUEUED_DND"
+            attribution_tier = AttributionTier.UNRECOVERED
+            exec_dict = {
+                "status": "QUEUED_DND",
+                "scheduled_at": decision.scheduled_at.isoformat(),
+                "reason": decision.guardrails.halt_reason,
+                "channel": decision.channel_tier.value,
+                "dispatched_live": False,
+            }
+            execution_logs.append(
+                f"[EXECUTE QUEUED] Customer-facing outreach held until {decision.scheduled_at.isoformat()} for TRAI DND compliance."
+            )
 
         elif decision.channel_tier == ChannelTier.TIER_0_SILENT_RETRY:
             res: RetryExecutionResult = SmartRetryChannel.execute(event, decision, simulate_immediate_capture=simulate_outcome)

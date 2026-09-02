@@ -86,6 +86,8 @@ class AuditLedgerController {
 
     tbody.innerHTML = this.entries.map((entry, idx) => {
       const isRecovered = entry.status === 'RECOVERED' || entry.amount_recovered > 0;
+      const isProviderCallback = entry.event_source === 'PAYMENT_PROVIDER_WEBHOOK';
+      const sourceBadge = isProviderCallback ? '<span class="badge badge-cyan" style="font-size:0.62rem; padding:0.05rem 0.35rem;">Provider Callback</span>' : '';
       const statusBadge = isRecovered ? 'badge-emerald' : (
         entry.status === 'SUPPRESSED' ? 'badge-rose' : 'badge-amber'
       );
@@ -98,12 +100,13 @@ class AuditLedgerController {
           <td>
             <div style="font-weight:600;">${escapeHtml(entry.customer_name)}</div>
             <div style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(entry.event_source)}</div>
+            ${sourceBadge}
           </td>
           <td>
             <div style="color:var(--text-primary); font-size:0.78rem;">${escapeHtml(entry.root_cause)}</div>
             <div style="font-size:0.7rem; color:var(--accent-primary-light); font-family:var(--font-mono);">${entry.matched_policy_id}</div>
           </td>
-          <td><span class="badge badge-subtle" style="font-size:0.7rem;">${entry.channel_used}</span></td>
+          <td><span class="badge ${isProviderCallback ? 'badge-cyan' : 'badge-subtle'}" style="font-size:0.7rem;">${entry.channel_used}</span></td>
           <td>
             <div class="mono" style="font-weight:700; color:${isRecovered ? 'var(--accent-success-light)' : 'var(--text-secondary)'};">
               ${isRecovered ? formatINR(entry.amount_recovered) : formatINR(entry.amount_at_risk)}
@@ -149,6 +152,7 @@ class AuditLedgerController {
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; font-size:0.8rem;">
           <div><span style="color:var(--text-muted);">Event ID:</span> <span class="mono">${entry.event_id}</span></div>
           <div><span style="color:var(--text-muted);">Source:</span> <span>${entry.event_source}</span></div>
+          ${entry.event_source === 'PAYMENT_PROVIDER_WEBHOOK' ? '<div><span style="color:var(--text-muted);">Callback:</span> <span class="badge badge-cyan">Provider Confirmed</span></div>' : ''}
           <div><span style="color:var(--text-muted);">Customer:</span> <span>${escapeHtml(entry.customer_name)}</span></div>
           <div><span style="color:var(--text-muted);">Matched Policy:</span> <span class="mono">${entry.matched_policy_id}</span></div>
           <div><span style="color:var(--text-muted);">Channel:</span> <span>${entry.channel_used}</span></div>

@@ -8,10 +8,16 @@ const API_BASE = window.location.origin.includes('localhost') || window.location
   : 'http://127.0.0.1:8000/api';
 
 class ApiClient {
+  static authHeaders(extra = {}) {
+    const headers = { ...extra };
+    const apiKey = window.localStorage ? window.localStorage.getItem('REVRECOVER_API_KEY') : null;
+    if (apiKey) headers['X-API-Key'] = apiKey;
+    return headers;
+  }
   static async get(endpoint) {
     try {
       const res = await fetch(`${API_BASE}${endpoint}`, {
-        headers: { 'Accept': 'application/json' }
+        headers: this.authHeaders({ 'Accept': 'application/json' })
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       return await res.json();
@@ -28,10 +34,10 @@ class ApiClient {
       
       const res = await fetch(url.toString(), {
         method: 'POST',
-        headers: {
+        headers: this.authHeaders({
           'Content-Type': 'application/json',
           'Accept': 'application/json'
-        },
+        }),
         body: JSON.stringify(body)
       });
       if (!res.ok) {
@@ -49,10 +55,10 @@ class ApiClient {
     try {
       const res = await fetch(`${API_BASE}${endpoint}`, {
         method: 'PUT',
-        headers: {
+        headers: this.authHeaders({
           'Content-Type': 'application/json',
           'Accept': 'application/json'
-        },
+        }),
         body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
@@ -66,6 +72,14 @@ class ApiClient {
   // Specific API calls
   static fetchMetrics() {
     return this.get('/metrics/summary');
+  }
+
+  static fetchHealth() {
+    return fetch(`${window.location.origin}/health`, { headers: this.authHeaders({ 'Accept': 'application/json' }) })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        return res.json();
+      });
   }
 
   static fetchAuditLogs(limit = 50, offset = 0, status = null, search = null) {

@@ -10,6 +10,7 @@ import uuid
 import random
 
 from ..config import settings
+from ..integrations.providers import VoiceProvider
 from ..models.event import UnifiedEvent
 from ..models.audit import VoiceCallSession, VoiceTurn
 from ..models.policy import PolicyDecision
@@ -25,6 +26,11 @@ class VoiceExecutionResult(BaseModel):
     conversion_outcome: str = "PTP_LOCKED"
     recovered_amount: float = 0.0
     execution_message: str
+    voice_provider: str = "simulation"
+    voice_provider_call_id: Optional[str] = None
+    provider_status: str = "CALL_SIMULATED"
+    provider_error: Optional[str] = None
+    dispatched_live: bool = False
 
 # Curated dialogue scenarios for realistic live judge demo
 SAMPLE_DIALOGUES = {
@@ -183,29 +189,45 @@ class VoiceAgentChannel:
     ) -> VoiceExecutionResult:
         session = cls.simulate_call(event)
         cost = settings.COST_TIER_2_DEFAULT_CALL
+        opening_text = session.dialogue_turns[0].text if session.dialogue_turns else "Hello, this is RevRecover calling about your payment."
+        provider_result = VoiceProvider.place_call(event.customer.phone, opening_text)
 
-        # Voice has highest conversion on high tickets: ~80% PTP locked / recovered
-        prob = 0.82
-        recovered = False
-        if simulate_immediate_capture:
-            recovered = random.random() < prob
-
-        outcome = "PTP_LOCKED" if recovered else "REFUSAL"
-        recovered_amount = event.financial.amount if recovered else 0.0
+        if not provider_result.ok:
+            outcome = "PROVIDER_FAILED"
+            recovered = False
+            recovered_amount = 0.0
+            ptp_date = None
+        elif provider_result.live:
+            outcome = "CALL_INITIATED"
+            recovered = False
+            recovered_amount = 0.0
+            ptp_date = None
+        else:
+            # Voice has highest conversion on high tickets: ~80% PTP locked / recovered
+            prob = 0.82
+            recovered = random.random() < prob if simulate_immediate_capture else False
+            outcome = "PTP_LOCKED" if recovered else "REFUSAL"
+            recovered_amount = event.financial.amount if recovered else 0.0
+            ptp_date = session.ptp_date if recovered else None
 
         msg = (
-            f"Voice AI Agent completed 72s Hinglish call with {event.customer.name}. "
-            f"Objection addressed, Promise-to-Pay locked for {session.ptp_date}. Automated reminders scheduled."
+            f"Voice AI Agent {'initiated' if provider_result.live else 'simulated'} 72s Hinglish call with {event.customer.name}. "
+            f"Provider status: {provider_result.status}."
         )
 
         return VoiceExecutionResult(
             event_id=event.event_id,
-            call_id=session.call_id,
+            call_id=provider_result.external_id or session.call_id,
             cost_inr=cost,
             session=session,
             ptp_locked=recovered,
-            ptp_date=session.ptp_date if recovered else None,
+            ptp_date=ptp_date,
             conversion_outcome=outcome,
             recovered_amount=recovered_amount,
-            execution_message=msg
+            execution_message=msg,
+            voice_provider=provider_result.provider,
+            voice_provider_call_id=provider_result.external_id,
+            provider_status=provider_result.status,
+            provider_error=provider_result.error,
+            dispatched_live=provider_result.live,
         )

@@ -22,8 +22,9 @@
 8. [FastAPI Endpoints & API Specification](#8-fastapi-endpoints--api-specification)
 9. [Batch Simulation on 1,000+ Events (Benchmark & Verification)](#9-batch-simulation-on-1000-events-benchmark--verification)
 10. [Step-by-Step Implementation & Run Guide](#10-step-by-step-implementation--run-guide)
-11. [3-Minute Live Judge Demo Script](#11-3-minute-live-judge-demo-script)
-12. [Production Backend Configuration & Security](#12-production-backend-configuration--security)
+11. [🖥️ UI User Guide (UI_USER_GUIDE.md)](#ui_user_guidemd)
+12. [3-Minute Live Judge Demo Script](#11-3-minute-live-judge-demo-script)
+13. [Production Backend Configuration & Security](#12-production-backend-configuration--security)
 
 ---
 
@@ -425,6 +426,7 @@ python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 
 ### Step 5: Open the Command Center
 - **Interactive UI**: [http://127.0.0.1:8000/frontend/index.html](http://127.0.0.1:8000/frontend/index.html) or [http://127.0.0.1:8000](http://127.0.0.1:8000)
+- **UI User Guide**: Refer to [UI_USER_GUIDE.md](file:///d:/project_2023_2027/AI%20Revenue%20Recovery/UI_USER_GUIDE.md) for full interactive walkthrough of all 6 tabs.
 - **FastAPI Swagger Docs**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 - **Health Check & Metrics**: [http://127.0.0.1:8000/api/metrics/summary](http://127.0.0.1:8000/api/metrics/summary)
 
@@ -468,6 +470,23 @@ The backend defaults to production-safe behavior:
 | `REVRECOVER_DEMO_SEED_EVENT_COUNT` | `250` | Number of demo events to seed when demo seeding is enabled. |
 | `REVRECOVER_AUTO_SEED_EMPTY_METRICS` | `false` | Set `true` if empty metrics/log views should auto-generate demo data. |
 | `REVRECOVER_SIMULATE_OUTCOMES_DEFAULT` | `false` | Set `true` for demo mode where `/api/recovery/run` simulates conversion outcomes. |
+
+### Live Provider Integrations
+
+The channel layer is simulation-first by default. Set `REVRECOVER_INTEGRATION_MODE=hybrid` or `live` to call real providers.
+
+| Area | Variables | Notes |
+| :--- | :--- | :--- |
+| Payment links | `REVRECOVER_PAYMENT_LINK_PROVIDER=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Creates Razorpay Payment Links and returns the provider link ID/URL. |
+| Razorpay Webhook | `RAZORPAY_WEBHOOK_SECRET` | Validates HMAC-SHA256 signature on `/api/webhooks/razorpay` to attribute recovered revenue. |
+| Payment links | `REVRECOVER_PAYMENT_LINK_PROVIDER=stripe`, `STRIPE_SECRET_KEY` | Creates Stripe Payment Links with event/customer metadata. |
+| Stripe Webhook | `STRIPE_WEBHOOK_SECRET` | Validates `Stripe-Signature` on `/api/webhooks/stripe` to attribute recovered revenue. |
+| WhatsApp | `REVRECOVER_MESSAGE_PROVIDER=whatsapp`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | Sends via Meta WhatsApp Cloud API. Use `WHATSAPP_TEMPLATE_NAME` for approved templates. |
+| SMS | `REVRECOVER_MESSAGE_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` or `TWILIO_MESSAGING_SERVICE_SID` | Sends SMS through Twilio Programmable Messaging. |
+| Voice | `REVRECOVER_VOICE_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VOICE_FROM_NUMBER` | Initiates outbound Twilio calls using generated TwiML. |
+| Tier 0 retry | `REVRECOVER_RETRY_WEBHOOK_URL`, `REVRECOVER_RETRY_WEBHOOK_API_KEY` | Hands silent retry work to the merchant system that owns saved payment tokens. |
+
+`simulation` never calls providers, `hybrid` falls back to demo artifacts if providers fail, and `live` returns provider failures in the execution result. Webhooks at `/api/webhooks/razorpay` and `/api/webhooks/stripe` close the attribution loop by recording provider-confirmed payments directly into the immutable SQLite audit ledger.
 
 ---
 *Built with ❤️ for AI Revenue Recovery.*

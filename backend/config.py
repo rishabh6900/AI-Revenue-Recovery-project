@@ -1,4 +1,4 @@
-﻿"""
+"""
 System configuration settings and environment constants for RevRecover-AI Engine.
 """
 
@@ -84,6 +84,41 @@ class SystemSettings(BaseModel):
     GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+
+    # External provider integration mode:
+    # - simulation: never call external providers.
+    # - hybrid: call configured providers, fall back to simulated artifacts if they fail.
+    # - live: call configured providers and surface provider failures in execution results.
+    INTEGRATION_MODE: str = os.getenv("REVRECOVER_INTEGRATION_MODE", "simulation").lower()
+
+    PAYMENT_LINK_PROVIDER: str = os.getenv("REVRECOVER_PAYMENT_LINK_PROVIDER", "simulation").lower()
+    RAZORPAY_KEY_ID: str = os.getenv("RAZORPAY_KEY_ID", "")
+    RAZORPAY_KEY_SECRET: str = os.getenv("RAZORPAY_KEY_SECRET", "")
+    RAZORPAY_WEBHOOK_SECRET: str = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
+    STRIPE_SECRET_KEY: str = os.getenv("STRIPE_SECRET_KEY", "")
+    STRIPE_WEBHOOK_SECRET: str = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+
+    MESSAGE_PROVIDER: str = os.getenv("REVRECOVER_MESSAGE_PROVIDER", "simulation").lower()
+    WHATSAPP_ACCESS_TOKEN: str = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
+    WHATSAPP_PHONE_NUMBER_ID: str = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
+    WHATSAPP_GRAPH_VERSION: str = os.getenv("WHATSAPP_GRAPH_VERSION", "v20.0")
+    WHATSAPP_TEMPLATE_NAME: str = os.getenv("WHATSAPP_TEMPLATE_NAME", "")
+    WHATSAPP_TEMPLATE_LANGUAGE: str = os.getenv("WHATSAPP_TEMPLATE_LANGUAGE", "en_US")
+
+    TWILIO_ACCOUNT_SID: str = os.getenv("TWILIO_ACCOUNT_SID", "")
+    TWILIO_AUTH_TOKEN: str = os.getenv("TWILIO_AUTH_TOKEN", "")
+    TWILIO_FROM_NUMBER: str = os.getenv("TWILIO_FROM_NUMBER", "")
+    TWILIO_MESSAGING_SERVICE_SID: str = os.getenv("TWILIO_MESSAGING_SERVICE_SID", "")
+
+    VOICE_PROVIDER: str = os.getenv("REVRECOVER_VOICE_PROVIDER", "simulation").lower()
+    TWILIO_VOICE_FROM_NUMBER: str = os.getenv("TWILIO_VOICE_FROM_NUMBER", "")
+    TWILIO_VOICE_STATUS_CALLBACK_URL: str = os.getenv("TWILIO_VOICE_STATUS_CALLBACK_URL", "")
+
+    # Optional merchant-owned retry endpoint for Tier 0 silent retries. The backend
+    # cannot re-charge cards/mandates directly without the merchant's saved payment
+    # instrument context, so live retry is exposed as a signed webhook handoff.
+    RETRY_WEBHOOK_URL: str = os.getenv("REVRECOVER_RETRY_WEBHOOK_URL", "")
+    RETRY_WEBHOOK_API_KEY: str = os.getenv("REVRECOVER_RETRY_WEBHOOK_API_KEY", "")
 
 
 settings = SystemSettings()

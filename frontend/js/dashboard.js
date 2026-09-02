@@ -13,6 +13,7 @@ class DashboardController {
   init() {
     this.loadMetrics();
     this.loadRecentActivity();
+    this.loadIntegrationStatus();
     this.initCharts();
     
     // Refresh interval every 8 seconds
@@ -20,6 +21,7 @@ class DashboardController {
       if (this.isAutoRefreshing && document.visibilityState === 'visible') {
         this.loadMetrics(false);
         this.loadRecentActivity(false);
+        this.loadIntegrationStatus(false);
       }
     }, 8000);
   }
@@ -188,6 +190,75 @@ class DashboardController {
     }
   }
 
+
+  async loadIntegrationStatus(showToasts = false) {
+    try {
+      const health = await ApiClient.fetchHealth();
+      this.renderIntegrationStatus(health.integrations || {});
+    } catch (err) {
+      console.warn('Could not load integration status:', err);
+      this.renderIntegrationStatus({ mode: 'offline' });
+    }
+  }
+
+  renderIntegrationStatus(integrations) {
+    const mode = (integrations.mode || 'simulation').toUpperCase();
+    const modeBadge = document.getElementById('integration-mode-badge');
+    const summary = document.getElementById('integration-mode-summary');
+    const grid = document.getElementById('integration-status-grid');
+    const header = document.getElementById('header-integration-status');
+
+    const badgeClass = mode === 'LIVE' ? 'badge-emerald' : (mode === 'HYBRID' ? 'badge-amber' : 'badge-subtle');
+    const dotClass = mode === 'LIVE' ? 'dot-emerald' : (mode === 'HYBRID' ? 'dot-amber' : 'dot-cyan');
+
+    if (modeBadge) {
+      modeBadge.className = `badge ${badgeClass}`;
+      modeBadge.innerText = mode;
+    }
+
+    if (summary) {
+      const configuredCount = [
+        integrations.payment_link_configured,
+        integrations.message_configured,
+        integrations.voice_configured,
+        integrations.retry_webhook_configured
+      ].filter(Boolean).length;
+      summary.innerText = mode === 'SIMULATION'
+        ? 'Provider calls are disabled; the UI is using demo-safe simulated dispatch.'
+        : `${configuredCount}/4 provider surfaces configured for ${mode.toLowerCase()} execution.`;
+    }
+
+    if (header) {
+      header.innerHTML = `
+        <span class="dot ${dotClass}"></span>
+        <span class="hud-label">Mode</span>
+        <span class="hud-val">${mode}</span>
+      `;
+    }
+
+    if (grid) {
+      const items = [
+        ['Payment Links', integrations.payment_link_provider || 'simulation', integrations.payment_link_configured],
+        ['Messaging', integrations.message_provider || 'simulation', integrations.message_configured],
+        ['Voice', integrations.voice_provider || 'simulation', integrations.voice_configured],
+        ['Tier 0 Retry', 'webhook', integrations.retry_webhook_configured]
+      ];
+
+      grid.innerHTML = items.map(([label, provider, configured]) => {
+        const state = mode === 'SIMULATION' ? 'simulation' : (configured ? provider : `${provider} missing config`);
+        const color = mode === 'SIMULATION'
+          ? 'var(--accent-cyan-light)'
+          : (configured ? 'var(--accent-success-light)' : 'var(--accent-warning-light)');
+        return `
+          <div class="integration-status-card">
+            <span>${escapeHtml(label)}</span>
+            <strong style="color:${color};">${escapeHtml(state)}</strong>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
   async loadRecentActivity(showLoading = false) {
     try {
       const logs = await ApiClient.fetchAuditLogs(8, 0);
@@ -205,21 +276,25 @@ class DashboardController {
 
       container.innerHTML = logs.map(entry => {
         const isRecovered = entry.status === 'RECOVERED' || entry.amount_recovered > 0;
+        const isProviderCallback = entry.event_source === 'PAYMENT_PROVIDER_WEBHOOK';
         const badgeClass = isRecovered ? 'badge-emerald' : (entry.status === 'SUPPRESSED' ? 'badge-rose' : 'badge-amber');
-        const iconColor = isRecovered ? 'var(--accent-success)' : 'var(--accent-primary)';
+        const iconColor = isProviderCallback ? 'var(--accent-cyan)' : (isRecovered ? 'var(--accent-success)' : 'var(--accent-primary)');
+        const icon = isProviderCallback ? 'badge-check' : (isRecovered ? 'check-circle' : 'zap');
+        const title = isProviderCallback ? 'Provider Payment Confirmed' : escapeHtml(entry.customer_name);
+        const desc = isProviderCallback ? `${escapeHtml(entry.channel_used)} callback closed attribution` : escapeHtml(entry.root_cause);
 
         return `
           <div class="ticker-item">
             <div class="ticker-icon" style="background: rgba(255,255,255,0.03); color: ${iconColor};">
-              <i data-lucide="${isRecovered ? 'check-circle' : 'zap'}" style="width: 16px; height: 16px;"></i>
+              <i data-lucide="${icon}" style="width: 16px; height: 16px;"></i>
             </div>
             <div class="ticker-content">
               <div class="ticker-title-row">
-                <span class="ticker-name">${escapeHtml(entry.customer_name)}</span>
+                <span class="ticker-name">${title}</span>
                 <span class="ticker-time">${new Date(entry.timestamp).toLocaleTimeString()}</span>
               </div>
               <div class="ticker-desc">
-                <span>${escapeHtml(entry.root_cause)}</span> • 
+                <span>${desc}</span> - 
                 <span class="badge ${badgeClass}" style="font-size: 0.65rem; padding: 0.05rem 0.35rem;">${entry.channel_used}</span>
               </div>
             </div>
