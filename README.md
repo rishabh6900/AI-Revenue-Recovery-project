@@ -110,40 +110,40 @@ In modern digital commerce and SaaS, revenue loss rarely occurs in one clean ste
 ```mermaid
 flowchart TD
     subgraph INGESTION["1. Trigger & Normalization Layer"]
-        A1[Failed Payment Webhook] --> NORM[Normalize Event Engine]
-        A2[Checkout Drop-off Telemetry] --> NORM
-        A3[Failed Mandate / Subscription] --> NORM
-        A4[Overdue B2B Invoice] --> NORM
-        NORM --> EVT[(Normalized Event Object)]
+        A1["Failed Payment Webhook"] --> NORM["Normalize Event Engine"]
+        A2["Checkout Drop-off Telemetry"] --> NORM
+        A3["Failed Mandate / Subscription"] --> NORM
+        A4["Overdue B2B Invoice"] --> NORM
+        NORM --> EVT[("Normalized Event Object")]
     end
 
     subgraph DIAGNOSIS["2. Hybrid Diagnosis Layer"]
-        EVT --> R_CHK{Known Error Code?}
-        R_CHK -- Yes (75%) --> RULE_ENG[Deterministic Rule Engine<br/>Sub-2ms | Fast & Free]
-        R_CHK -- No / Ambiguous (25%) --> LLM_ENG[LLM Root-Cause Reasoner<br/>Prompt + Behavior Signals]
-        RULE_ENG --> DIAG_RES[Diagnostic Output: Root Cause + Severity]
+        EVT --> R_CHK{"Known Error Code?"}
+        R_CHK -- "Yes (75%)" --> RULE_ENG["Deterministic Rule Engine<br/>Sub-2ms | Fast & Free"]
+        R_CHK -- "No / Ambiguous (25%)" --> LLM_ENG["LLM Root-Cause Reasoner<br/>Prompt + Behavior Signals"]
+        RULE_ENG --> DIAG_RES["Diagnostic Output: Root Cause + Severity"]
         LLM_ENG --> DIAG_RES
     end
 
     subgraph DECISION["3. Policy & Guardrail Decision Brain"]
-        DIAG_RES --> POL_MAT[Policy Decision Matrix]
-        POL_MAT --> GUARD{Guardrail Checks}
-        GUARD -- In Cooldown / Max Retries Exceeded / DND Active --> STOP[Halt & Log Reason]
-        GUARD -- Passed --> TIER_SEL[Select Action Strategy & Channel]
+        DIAG_RES --> POL_MAT["Policy Decision Matrix"]
+        POL_MAT --> GUARD{"Guardrail Checks"}
+        GUARD -- "In Cooldown / Max Retries Exceeded / DND Active" --> STOP["Halt & Log Reason"]
+        GUARD -- "Passed" --> TIER_SEL["Select Action Strategy & Channel"]
     end
 
     subgraph EXECUTION["4. Multi-Channel Execution Layer"]
-        TIER_SEL -- Tier 0 --> ACT_RETRY[Silent Smart Retry<br/>Optimized Settlement Hour]
-        TIER_SEL -- Tier 1 --> ACT_MSG[Personalized Message Link<br/>WhatsApp / SMS with Instant Pay]
-        TIER_SEL -- Tier 2 --> ACT_VOICE[Hinglish Voice AI Agent<br/>Interactive Call + Promise-to-Pay]
+        TIER_SEL -- "Tier 0" --> ACT_RETRY["Silent Smart Retry<br/>Optimized Settlement Hour"]
+        TIER_SEL -- "Tier 1" --> ACT_MSG["Personalized Message Link<br/>WhatsApp / SMS with Instant Pay"]
+        TIER_SEL -- "Tier 2" --> ACT_VOICE["Hinglish Voice AI Agent<br/>Interactive Call + Promise-to-Pay"]
     end
 
     subgraph AUDIT["5. Measure & Audit Layer"]
-        ACT_RETRY --> AUDIT_LOG[(Central Audit Ledger)]
+        ACT_RETRY --> AUDIT_LOG[("Central Audit Ledger")]
         ACT_MSG --> AUDIT_LOG
         ACT_VOICE --> AUDIT_LOG
         STOP --> AUDIT_LOG
-        AUDIT_LOG --> METRICS[Real-Time Analytics Dashboard<br/>₹ Recovered | Recovery % | Channel ROI]
+        AUDIT_LOG --> METRICS["Real-Time Analytics Dashboard<br/>₹ Recovered | Recovery % | Channel ROI"]
     end
 
     style INGESTION fill:#0d2818,stroke:#22c55e,stroke-width:2px
